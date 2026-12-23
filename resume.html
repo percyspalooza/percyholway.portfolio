@@ -158,6 +158,10 @@ header {
   @page { size: letter; margin: 0; }
   body { background: var(--bg2); }
   .page { width: 100%; }
+  body > div:first-of-type:not(.page), .screen-bar { display: none !important; }
+  header { padding: 0.26in 0.45in 0.2in; }
+  .sidebar { padding-top: 0.24in; } .main { padding: 0.2in 0.4in 0.1in 0.36in; }
+  .section-block { margin-bottom: 0.18in; } .entry { margin-bottom: 0.105in; } .entry-subtitle { margin-bottom: 0.14rem; }
   .screen-bar { display: none; }
   a { color: var(--green) !important; }
 }
@@ -190,7 +194,7 @@ header {
       <!-- Your name: change "Percy" and "Holway." -->
       <div class="header-name">Percy <span>Holway.</span></div>
       <!-- Your job title -->
-      <div class="header-title">3D Character &amp; Creature Artist</div>
+      <div class="header-title">3D Character, Creature &amp; Prop Artist</div>
     </div>
     <div class="header-contact">
       <!-- City, State -->
@@ -203,7 +207,7 @@ header {
       </div>
       <!-- Portfolio URL — update the href and display text to match your GitHub Pages URL -->
       <div class="contact-item">
-        <a href="index.html">percyholway.github.io/portfolio</a>
+        <a href="https://percyspalooza.github.io/percyholway.portfolio/">percyspalooza.github.io/percyholway.portfolio</a>
       </div>
       <div class="contact-item">
         <a href="https://www.linkedin.com/in/percy-holway/">linkedin.com/in/percy-holway</a>
@@ -227,17 +231,16 @@ header {
       <div class="section-block">
         <div class="section-title">Technical Skills</div>
         <ul class="skill-list">
-          <li>Creature Anatomy &amp; Organic Sculpting</li>
-          <li>Hair Cards &amp; Grooming<br><span style="color:var(--muted);font-size:7pt;">FiberShop · GS Curve Tool (in dev)</span></li>
-          <li>Real-Time Asset Optimization</li>
+          <li>Poly Modeling &amp; Hard-Surface Props</li>
+          <li>High-to-Low Poly Workflow</li>
           <li>Retopology &amp; UV Unwrapping</li>
-          <li>PBR Texturing</li>
+          <li>Map Baking &amp; PBR Texturing</li>
+          <li>Creature Anatomy &amp; Organic Sculpting</li>
+          <li>Hair Cards &amp; Grooming<br><span style="color:var(--muted);font-size:7pt">FiberShop · GS Curve Tools</span></li>
           <li>Character Rigging (IK/FK)</li>
           <li>Unreal Engine 5 Integration</li>
           <li>3D &amp; 2D Animation</li>
           <li>2D Concept Art &amp; Storyboarding</li>
-          <li>Motion Graphics &amp; Compositing</li>
-          <li>Scriptwriting</li>
         </ul>
       </div>
 
@@ -255,6 +258,7 @@ header {
           <span class="pill">ToonBoom Harmony</span>
           <span class="pill">Marmoset Toolbag</span>
           <span class="pill">Blender</span>
+          <span class="pill">Nomad Sculpt</span>
         </div>
       </div>
 
@@ -305,7 +309,6 @@ header {
           <ul class="entry-bullets">
             <li>Designed and executed a full creature pipeline as the centerpiece of my BFA thesis — organic sculpting, retopology, PBR texturing, and Unreal Engine 5 integration; displayed as part of the thesis exhibition in April 2026, seen by hundreds of attendees.</li>
             <li>Synthesized the anatomy of three real-world species — American Alligator, False-Water Cobra/Boa Imperator, and Pine Marten — into a single biologically coherent design; every proportion and surface decision grounded in zoological reference.</li>
-            <li>Built custom ZBrush Alphas to streamline surface detailing; incorporated structured critique feedback across multiple sessions, iterating on anatomy, silhouette, and material reads throughout production.</li>
           </ul>
         </div>
 
@@ -326,8 +329,20 @@ header {
 
         <div class="entry">
           <div class="entry-header">
+            <div class="entry-title">Weapons &amp; Shield Prop Set</div>
+            <div class="entry-date">Fall 2024</div>
+          </div>
+          <div class="entry-subtitle">Hard-Surface Modeling — Maya · Substance 3D Painter · Arnold</div>
+          <ul class="entry-bullets">
+            <li>Poly modeled a knife, longsword and wooden shield from reference, then unwrapped, packed and ID-mapped the UVs by hand.</li>
+            <li>Baked and textured each prop in Substance 3D Painter with layered wear and hand-painted shield detail; built and lit a display room to present the set.</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-header">
             <div class="entry-title">
-              Instructional Video: Python Challenge — Ethical Euthanasia Guide
+              Python Challenge — Ethical Euthanasia Guide
               <span class="highlight">Collaborative</span>
             </div>
             <div class="entry-date">2025 – 2026</div>
@@ -336,27 +351,26 @@ header {
           <ul class="entry-bullets">
             <li>Co-wrote the script for an instructional video produced for Florida's Python Challenge, targeting all registered participants with guidance on the ethical and humane euthanasia of invasive Burmese pythons.</li>
             <li>Created 2D concept art and visual references used throughout production to communicate key procedural steps clearly to a general audience.</li>
-            <li>Collaborated with the production team on content accuracy, visual tone, and pacing to ensure the video met both educational and compliance standards for conservation outreach.</li>
           </ul>
         </div>
 
-        <div class="entry">
-          <div class="entry-header">
-            <div class="entry-title">Dr. Phillips Performing Arts Center Exhibition</div>
-            <div class="entry-date">Fall 2022</div>
-          </div>
-          <div class="entry-subtitle">Exhibiting Artist — Public Juried Showcase</div>
-          <ul class="entry-bullets">
-            <li>Designed and exhibited a six-foot physical sculpture at a public showcase with 1,000+ attendees; work selected for display alongside faculty and community artists.</li>
-          </ul>
         </div>
-
-      </div>
 
       <div class="rule"></div>
 
       <div class="section-block">
         <div class="section-title">Experience</div>
+
+        <div class="entry">
+          <div class="entry-header">
+            <div class="entry-title">Sales Trainee · Graybar</div>
+            <div class="entry-date">Aug 2026 – Present</div>
+          </div>
+          <div class="entry-subtitle">Orlando, FL</div>
+          <ul class="entry-bullets">
+            <li>Full-time role at a national electrical distributor, training to specialize in commercial lighting.</li>
+          </ul>
+        </div>
 
         <div class="entry">
           <div class="entry-header">
@@ -379,7 +393,6 @@ header {
           <div class="entry-subtitle">Orlando, FL</div>
           <ul class="entry-bullets">
             <li>Produced motion graphics and Adobe Creative Suite assets supporting 5+ campus events and multi-platform social campaigns per semester.</li>
-            <li>Collaborated with a student team to develop targeted marketing plans and visual content strategies, boosting brand visibility across UCF's student body.</li>
           </ul>
         </div>
 

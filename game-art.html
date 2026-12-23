@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Percy Holway — Game Art</title>
+<meta name="claude:search" content="A dark green 3D game art portfolio. Step a creature from blockout to final texture, drag a slider between a knife's base mesh and its textured version, and open creature projects in a gallery.">
+<meta name="description" content="Props and creatures by Percy Holway: poly modeling, retopology, UVs, baking and PBR texturing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root {
+  --bg:    #070e08;
+  --bg2:   #0c1a0d;
+  --bg3:   #111f12;
+  --green: #6cc47d;
+  --sage:  #9dc4a4;
+  --blue:  #79b2c5;
+  --text:  #e0eae1;
+  --muted: #a8c9ab;
+  --border: rgba(108,196,125,0.13);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ──────────────────────────────── */
+.cursor {
+  position: fixed; width: 7px; height: 7px;
+  background: var(--green); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: opacity .3s;
+}
+.cursor-ring {
+  position: fixed; width: 30px; height: 30px;
+  border: 1px solid rgba(108,196,125,0.5); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .22s, height .22s, border-color .22s;
+}
+.cursor-ring.expand { width: 50px; height: 50px; border-color: var(--sage); }
+
+/* ── NAV ─────────────────────────────────── */
+body > nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 1.8rem 5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(7,14,8,.97), transparent);
+}
+.nav-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem; font-weight: 900; letter-spacing: .04em;
+  color: var(--text); text-decoration: none;
+}
+.nav-logo span { color: var(--green); font-style: italic; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+  transition: color .3s; font-weight: 500;
+}
+.nav-links a:hover { color: var(--green); }
+.nav-links a.nav-resume {
+  border: 1px solid rgba(108,196,125,0.3);
+  padding: .3rem .8rem; border-radius: 2px;
+  transition: color .3s, border-color .3s;
+}
+.nav-links a.nav-resume:hover { color: var(--green); border-color: var(--green); }
+
+/* ── FIREFLY ─────────────────────────────── */
+.firefly {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  animation: flyGlow var(--dur,8s) var(--delay,0s) infinite ease-in-out;
+}
+@keyframes flyGlow {
+  0%   { transform: translate(0,0);                  opacity: 0; }
+  20%  { opacity: var(--peak,.6); }
+  50%  { transform: translate(var(--dx,20px),var(--dy,-30px)); opacity: var(--peak,.6); }
+  80%  { opacity: var(--peak,.6); }
+  100% { transform: translate(0,0);                  opacity: 0; }
+}
+
+/* ── HERO ────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 5rem 5rem;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 75% 25%, rgba(108,196,125,.07), transparent 55%),
+    radial-gradient(ellipse 40% 50% at 15% 75%, rgba(121,178,197,.06), transparent 55%);
+}
+.hero-grid {
+  position: absolute; inset: 0; opacity: .025;
+  background-image:
+    linear-gradient(rgba(108,196,125,1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108,196,125,1) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+.hero-depth {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+.hero-eyebrow {
+  position: relative; z-index: 1;
+  font-size: .7rem; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 1.5rem;
+  opacity: 0; animation: fadeUp .7s .3s forwards;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.hero-title {
+  position: relative; z-index: 1;
+  font-family: 'Fraunces', serif;
+  font-size: clamp(4.5rem,12vw,11rem);
+  font-weight: 900; line-height: .9; letter-spacing: .01em;
+}
+.hero-title .line1 {
+  display: block; color: var(--text);
+  opacity: 0; animation: fadeUp .7s .5s forwards;
+}
+.hero-title .line2 {
+  display: block;
+  -webkit-text-stroke: 1px rgba(108,196,125,.4);
+  color: transparent;
+  opacity: 0; animation: fadeUp .7s .65s forwards;
+}
+.hero-title .accent { -webkit-text-stroke: 1px var(--green); color: transparent; }
+.hero-bottom {
+  margin-top: 3rem;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  opacity: 0; animation: fadeUp .7s .85s forwards;
+  position: relative; z-index: 1;
+}
+.hero-desc {
+  max-width: 380px; font-size: .93rem; line-height: 1.9;
+  color: var(--muted);
+  border-left: 1px solid var(--border); padding-left: 1.5rem;
+}
+.hero-desc strong { color: var(--text); font-weight: 400; }
+.hero-cta { display: flex; gap: 1rem; align-items: center; }
+.btn-primary {
+  background: var(--green); color: var(--bg);
+  padding: .85rem 2rem; border: none; border-radius: 2px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .74rem; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  cursor: none; transition: background .3s, transform .2s; display: inline-block;
+}
+.btn-primary:hover { background: var(--sage); transform: translateY(-2px); }
+.btn-ghost {
+  border: 1px solid var(--border); color: var(--muted);
+  padding: .85rem 2rem; border-radius: 2px;
+  font-size: .74rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  cursor: none; transition: border-color .3s, color .3s, transform .2s; display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+.scroll-hint {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  opacity: 0; animation: fadeIn .7s 1.4s forwards;
+}
+.scroll-hint span { font-size: .65rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--green), transparent);
+  animation: scrollPulse 2s infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+/* ── SHARED ──────────────────────────────── */
+section { padding: 8rem 5rem; position: relative; }
+.section-tag {
+  font-size: .68rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: .8rem;
+}
+.section-tag::before { content:''; display:block; width:22px; height:1px; background:var(--green); }
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(3rem,6vw,5.5rem);
+  line-height: .92; letter-spacing: .01em; font-weight: 900;
+  color: var(--text); margin-bottom: 4rem;
+}
+.section-title em { color: var(--green); font-style: italic; }
+
+/* ── PROJECTS ────────────────────────────── */
+#projects { background: var(--bg2); border-top: 1px solid var(--border); }
+.projects-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:4rem; }
+.masonry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.project-card {
+  width: 100%;
+  background: var(--bg3); border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+  transition: border-color .35s, transform .4s, box-shadow .35s;
+  cursor: none;
+}
+.project-card:hover {
+  border-color: rgba(108,196,125,.38);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 40px rgba(0,0,0,.45);
+}
+.project-card:hover .proj-overlay { opacity: 1; }
+.project-card:hover .proj-img img { transform: scale(1.06); }
+.project-card:hover .proj-hover-title { opacity:1; transform:translateY(0); }
+.proj-img { width:100%; overflow:hidden; background:var(--bg3); position:relative; }
+.proj-img img {
+  width: 100%; display: block;
+  transition: transform .55s ease;
+  object-fit: cover; min-height: 160px;
+}
+.proj-overlay {
+  position:absolute; inset:0; background: rgba(7,14,8,.5);
+  opacity:0; transition:opacity .3s;
+  display:flex; align-items:center; justify-content:center;
+}
+.proj-overlay-btn {
+  width:52px; height:52px;
+  border:1px solid var(--green); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--green); font-size:1.4rem;
+}
+.proj-hover-title {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:.65rem 1rem .7rem;
+  background:linear-gradient(to top, rgba(7,14,8,.92) 60%, transparent);
+  font-family:'Fraunces',serif; font-size:.92rem; font-weight:700;
+  color:var(--text); letter-spacing:.01em;
+  opacity:0; transform:translateY(6px);
+  transition:opacity .28s ease, transform .28s ease;
+  pointer-events:none;
+}
+.proj-info { padding: 1.2rem 1.3rem 1.4rem; }
+.proj-tags { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.65rem; }
+.proj-tag {
+  font-size:.58rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--green); background:rgba(108,196,125,.09);
+  padding:.2rem .5rem; border-radius:2px;
+}
+.proj-name { font-family:'Fraunces',serif; font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:.4rem; }
+.proj-desc { font-size:.8rem; color:var(--muted); line-height:1.75; }
+.proj-count {
+  display:inline-flex; align-items:center; gap:.35rem;
+  font-size:.64rem; color:var(--muted); margin-top:.6rem;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+.proj-count::before { content:''; display:block; width:4px; height:4px; background:var(--green); border-radius:50%; }
+
+/* ── LIGHTBOX — ArtStation two-column layout ── */
+.lightbox {
+  position:fixed; inset:0; z-index:1000;
+  background:rgba(5,10,6,.72);
+  display:none; justify-content:flex-end;
+  backdrop-filter:blur(3px);
+}
+.lightbox.open { display:flex; }
+.lb-panel {
+  width:min(96vw,1600px); height:100vh;
+  background:var(--bg);
+  display:flex; flex-direction:row;
+  transform:translateX(100%); transition:transform .38s cubic-bezier(.22,1,.36,1);
+}
+.lightbox.open .lb-panel { transform:translateX(0); }
+
+/* Left — scrollable image gallery */
+.lb-main {
+  flex:1; overflow-y:auto; scroll-behavior:smooth;
+  background:var(--bg3); min-width:0;
+}
+
+/* Right — sticky info sidebar */
+.lb-sidebar {
+  width:340px; flex-shrink:0;
+  display:flex; flex-direction:column;
+  border-left:1px solid var(--border);
+  background:var(--bg); overflow-y:auto;
+}
+.lb-header {
+  padding:1.35rem 1.6rem; flex-shrink:0;
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem;
+  position:sticky; top:0; z-index:2;
+}
+.lb-title {
+  font-family:'Fraunces',serif; font-size:1.05rem; font-weight:700;
+  color:var(--text); line-height:1.3;
+}
+.lb-tags-wrap { padding:.9rem 1.6rem; border-bottom:1px solid var(--border); }
+.lb-tags { display:flex; gap:.35rem; flex-wrap:wrap; }
+.lb-tag {
+  font-size:.57rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--green); background:rgba(108,196,125,.09);
+  padding:.18rem .5rem; border-radius:2px;
+}
+.lb-close {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  width:30px; height:30px; border-radius:2px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  cursor:none; transition:color .2s,border-color .2s; font-size:.85rem;
+}
+.lb-close:hover { color:var(--green); border-color:var(--green); }
+.lb-desc-block { padding:1.6rem 1.6rem 2rem; }
+.lb-desc-label {
+  font-size:.6rem; letter-spacing:.28em; text-transform:uppercase;
+  color:var(--green); margin-bottom:1rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.lb-desc-label::before { content:''; display:block; width:14px; height:1px; background:var(--green); }
+.lb-desc-text { font-size:.85rem; color:var(--muted); line-height:1.9; }
+.lb-desc-text p+p { margin-top:1rem; }
+
+.lb-img-section { padding:1.2rem; border-bottom:1px solid var(--border); }
+.lb-img-section:last-child { border-bottom:none; padding-bottom:2.5rem; }
+.lb-img-label {
+  font-size:.58rem; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:.7rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.lb-img-label::before { content:''; display:block; width:10px; height:1px; background:var(--border); }
+.lb-img-section img {
+  width:100%; display:block; background:var(--bg3);
+  cursor:zoom-in;
+}
+.lb-img-section video { width:100%; display:block; background:#000; }
+.lb-img-section iframe { width:100%; aspect-ratio:16/9; border:none; display:block; }
+.lb-coming-soon {
+  width:100%; aspect-ratio:16/9; background:var(--bg);
+  border:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem;
+}
+.lb-coming-soon-label {
+  font-size:.62rem; letter-spacing:.3em; text-transform:uppercase; color:var(--green);
+}
+.lb-coming-soon-title {
+  font-family:'Fraunces',serif; font-size:1.6rem; font-weight:700;
+  color:var(--text); text-align:center; line-height:1.2;
+}
+.lb-coming-soon-sub { font-size:.78rem; color:var(--muted); letter-spacing:.06em; }
+/* ── FULL-SCREEN IMAGE OVERLAY ── */
+.img-fullscreen {
+  position:fixed; inset:0; z-index:2000;
+  background:rgba(0,0,0,.96);
+  display:none; align-items:center; justify-content:center;
+  cursor:zoom-out;
+}
+.img-fullscreen.open { display:flex; }
+.img-fullscreen img {
+  max-width:100vw; max-height:100vh;
+  object-fit:contain; display:block; cursor:zoom-out;
+}
+.img-fs-close {
+  position:absolute; top:1.2rem; right:1.5rem;
+  background:none; border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.6);
+  width:36px; height:36px; border-radius:2px; font-size:.9rem;
+  display:flex; align-items:center; justify-content:center;
+  cursor:none; transition:border-color .2s, color .2s;
+}
+.img-fs-close:hover { border-color:#fff; color:#fff; }
+
+/* ── ABOUT ───────────────────────────────── */
+#about { background: var(--bg); border-top: 1px solid var(--border); }
+.about-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 7rem; align-items: center; }
+.about-visual { position: relative; }
+.about-img-wrap { position: relative; width: 100%; aspect-ratio: 3/4; overflow: hidden; }
+.about-img-wrap img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center top;
+  filter: brightness(.88) contrast(1.05); transition: transform .6s ease;
+}
+.about-img-wrap:hover img { transform: scale(1.03); }
+.about-frame-tl,.about-frame-br { position:absolute; width:28px; height:28px; z-index:2; }
+.about-frame-tl { top:-1px; left:-1px; border-top:2px solid var(--green); border-left:2px solid var(--green); }
+.about-frame-br { bottom:-1px; right:-1px; border-bottom:2px solid var(--green); border-right:2px solid var(--green); }
+.about-placeholder {
+  width:100%; height:100%; background:var(--bg3); border:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6rem;
+}
+.about-initials {
+  font-family: 'Fraunces', serif; font-size: 6rem; font-weight: 900;
+  color: rgba(108,196,125,.18); letter-spacing: .04em;
+}
+.about-placeholder span { font-size:.65rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.about-badge {
+  position: absolute; bottom: -1.5rem; right: -1.5rem;
+  background: var(--green); color: var(--bg);
+  width: 100px; height: 100px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; z-index: 3;
+}
+.about-badge strong { font-family:'Fraunces',serif; font-size:2.4rem; font-weight:900; line-height:1; }
+.about-badge span { font-size:.58rem; letter-spacing:.1em; text-transform:uppercase; font-weight:500; line-height:1.4; }
+.about-working {
+  position: absolute; bottom: -1rem; left: -1.8rem; z-index: 3;
+  width: 48%; max-width: 210px;
+  border: 3px solid var(--bg);
+  box-shadow: 0 6px 28px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.about-working img { width: 100%; display: block; object-fit: cover; }
+.about-content h2 {
+  font-family: 'Fraunces', serif; font-size: 2.1rem; font-weight: 700;
+  color: var(--text); margin-bottom: 1.5rem; line-height: 1.25;
+}
+.about-content h2 em { color: var(--green); font-style: italic; }
+.about-content p { color: var(--muted); line-height: 1.9; margin-bottom: 1.1rem; font-size: .93rem; }
+.about-edu {
+  margin-top: 2rem; padding: 1.2rem;
+  border: 1px solid var(--border); background: rgba(108,196,125,.03);
+}
+.about-edu-tag { font-size:.62rem; letter-spacing:.25em; text-transform:uppercase; color:var(--green); margin-bottom:.4rem; }
+.about-edu-name { font-size:.92rem; color:var(--text); font-weight:400; }
+.about-edu-sub { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
+.about-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; }
+.stat-item { border-top:1px solid var(--border); padding-top:1rem; }
+.stat-num { font-family:'Fraunces',serif; font-size:2.8rem; font-weight:900; color:var(--green); line-height:1; }
+.stat-label { font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:.3rem; }
+
+/* ── SKILLS ──────────────────────────────── */
+#skills { background:var(--bg2); border-top:1px solid var(--border); }
+.skills-layout { display:grid; grid-template-columns:1fr 1.6fr; gap:8rem; }
+.skills-intro-text { color:var(--muted); line-height:1.9; font-size:.93rem; max-width:320px; }
+.skill-group-title {
+  font-size:.66rem; letter-spacing:.25em; text-transform:uppercase;
+  color:var(--green); margin-bottom:1.2rem;
+  padding-bottom:.6rem; border-bottom:1px solid var(--border);
+}
+.tools-wrap { margin-top:2.5rem; }
+.tools-grid { display:flex; flex-wrap:wrap; gap:.5rem; }
+.tool-pill {
+  font-size:.7rem; letter-spacing:.08em;
+  border:1px solid var(--border); color:var(--muted);
+  padding:.35rem .9rem; border-radius:2px;
+  transition:border-color .3s, color .3s;
+}
+.tool-pill:hover { border-color:var(--green); color:var(--green); }
+.skill-categories { display:grid; grid-template-columns:1fr 1fr; gap:3rem; }
+.skill-chip-grid { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:1rem; }
+.skill-chip {
+  font-size:.72rem; letter-spacing:.06em;
+  border:1px solid rgba(108,196,125,.18); color:var(--text);
+  padding:.32rem .75rem; border-radius:2px;
+  background:rgba(108,196,125,.05);
+  transition:border-color .25s, color .25s, background .25s;
+  white-space:nowrap;
+}
+.skill-chip:hover { border-color:var(--green); color:var(--green); background:rgba(108,196,125,.1); }
+
+/* ── CONTACT ─────────────────────────────── */
+#contact { background:var(--bg); border-top:1px solid var(--border); }
+.contact-wrap { display:grid; grid-template-columns:1fr 1.4fr; gap:7rem; margin-top:-1rem; }
+.contact-links { display:flex; flex-direction:column; gap:1rem; margin-top:2rem; }
+.contact-link {
+  display:flex; align-items:center; gap:1rem;
+  color:var(--muted); text-decoration:none;
+  font-size:.88rem; transition:color .3s;
+}
+.contact-link:hover { color:var(--green); }
+.contact-icon {
+  width:42px; height:42px; border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; flex-shrink:0; transition:border-color .3s;
+}
+.contact-link:hover .contact-icon { border-color:var(--green); }
+.contact-form { display:flex; flex-direction:column; gap:1.2rem; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+.form-group { display:flex; flex-direction:column; gap:.5rem; }
+.form-group label { font-size:.65rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.form-group input, .form-group textarea {
+  background:var(--bg2); border:1px solid var(--border); color:var(--text);
+  padding:.85rem 1rem; font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.88rem; font-weight:300; outline:none; cursor:none;
+  transition:border-color .3s;
+}
+.form-group input:focus, .form-group textarea:focus { border-color:var(--green); }
+.form-group textarea { min-height:140px; resize:vertical; }
+.btn-submit {
+  background:transparent; border:1px solid var(--green); color:var(--green);
+  padding:.9rem 2.2rem; font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.74rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+  cursor:none; transition:background .3s, color .3s; align-self:flex-start;
+}
+.btn-submit:hover { background:var(--green); color:var(--bg); }
+
+/* ── FOOTER ──────────────────────────────── */
+footer {
+  padding:2.5rem 5rem;
+  display:flex; justify-content:space-between; align-items:center;
+  border-top:1px solid var(--border);
+}
+.footer-copy { font-size:.73rem; color:var(--muted); }
+.footer-copy span { color:var(--green); }
+.footer-nav { display:flex; gap:2rem; }
+.footer-nav a {
+  font-size:.7rem; color:var(--muted); text-decoration:none;
+  letter-spacing:.12em; text-transform:uppercase; transition:color .3s;
+}
+.footer-nav a:hover { color:var(--green); }
+
+/* ── REVEAL ──────────────────────────────── */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity .75s ease,transform .75s ease; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media(max-width:900px){
+  body > nav{padding:1.4rem 2rem;}
+  section{padding:6rem 2rem;}
+  .about-grid{grid-template-columns:1fr; gap:4rem;}
+  .about-badge{right:0;}
+  .masonry-grid{grid-template-columns:repeat(2,1fr);}
+  .skill-categories{grid-template-columns:1fr;}
+  footer{flex-direction:column;gap:1.5rem;padding:2rem;text-align:center;}
+  .form-row{grid-template-columns:1fr;}
+  .contact-wrap{grid-template-columns:1fr;gap:3rem;}
+  .skills-layout{grid-template-columns:1fr;gap:4rem;}
+  .hero-bottom{flex-direction:column;gap:2rem;align-items:flex-start;}
+}
+@media(max-width:500px){
+  body > nav{padding:1.2rem 1.5rem;}
+  .nav-links{gap:1.2rem;}
+  section{padding:5rem 1.5rem;}
+  .hero-title{font-size:clamp(3rem,15vw,5rem);}
+}
+
+/* ── GAME ART PAGE ───────────────────────── */
+.hero-title{font-size:clamp(3.6rem,10vw,9.5rem);}
+.hero-art{position:absolute;right:-1%;top:9%;width:min(64%,1080px);mix-blend-mode:lighten;pointer-events:none;opacity:0;animation:fadeIn 1.2s .3s forwards;}
+.hero-desc{background:none;}
+#breakdown{background:var(--bg2);border-top:1px solid var(--border);}
+.split-head{display:grid;grid-template-columns:1.3fr 1fr;gap:4rem;align-items:end;margin-bottom:3rem;}
+.split-head .section-title{margin-bottom:0;}
+.split-head p{color:var(--muted);font-size:.95rem;line-height:1.85;max-width:44ch;}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--border);background:var(--bg);}
+.stage-view{position:relative;aspect-ratio:1.9;overflow:hidden;background:#1c1c1c;}
+.stage-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;}
+.stage-view img.on{opacity:1;}
+.stage-side{display:flex;flex-direction:column;border-left:1px solid var(--border);}
+.stage-side button{flex:1;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);color:var(--muted);font:inherit;padding:1rem 1.4rem;cursor:none;transition:background .25s,color .25s;}
+.stage-side button:last-child{border-bottom:0;}
+.stage-side button strong{display:block;font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;}
+.stage-side button span{display:none;font-size:.82rem;line-height:1.65;margin-top:.4rem;}
+.stage-side button:hover{color:var(--text);}
+.stage-side button[aria-selected=true]{background:var(--bg3);color:var(--text);}
+.stage-side button[aria-selected=true] strong{color:var(--green);}
+.stage-side button[aria-selected=true] span{display:block;}
+.under-stage{display:flex;justify-content:space-between;gap:2rem;align-items:center;margin-top:1.6rem;}
+.under-stage p{color:var(--muted);font-size:.88rem;line-height:1.8;max-width:68ch;}
+.under-stage button,.props-more{flex-shrink:0;font-family:inherit;background:none;}
+#props{background:var(--bg);border-top:1px solid var(--border);}
+.compare{position:relative;aspect-ratio:2.962;overflow:hidden;border:1px solid var(--border);--x:50%;background:#000;}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.compare .mesh{clip-path:inset(0 calc(100% - var(--x)) 0 0);}
+.compare::after{content:'';position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--green);pointer-events:none;}
+.compare .grip{position:absolute;left:var(--x);top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--green);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:600;z-index:2;pointer-events:none;}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:3;cursor:none;touch-action:pan-y;}
+.compare input:focus-visible~.grip{outline:2px solid var(--text);outline-offset:3px;}
+.compare-key{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin:.8rem 0 2rem;gap:1rem;}
+.compare-key span:last-child{text-align:right;}
+.prop-row{display:grid;grid-template-columns:1.5fr 1.1fr 1.5fr;gap:1.2rem;}
+.prop-row figure{margin:0;}
+.prop-row button{display:block;width:100%;padding:0;border:1px solid var(--border);background:#000;cursor:none;overflow:hidden;aspect-ratio:auto;height:290px;}
+.prop-row img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s;}
+.prop-row button:hover img{transform:scale(1.04);}
+.prop-row figcaption{color:var(--muted);font-size:.85rem;line-height:1.7;margin-top:.7rem;}
+.prop-row figcaption strong{color:var(--text);font-weight:500;}
+#projects .masonry-grid{grid-template-columns:repeat(2,1fr);}
+@media(min-width:901px){
+  .project-card.feature{grid-column:1/-1;display:grid;grid-template-columns:1.45fr 1fr;align-items:center;}
+  .feature .proj-info{padding:2.5rem 3rem;}
+  .feature .proj-name{font-size:2rem;line-height:1.15;margin:.6rem 0 1rem;}
+  .feature .proj-desc{font-size:.95rem;}
+  .feature .proj-count{margin-top:1.4rem;}
+}
+@media(max-width:900px){
+  .project-card.feature{grid-column:1/-1;}
+  .split-head{grid-template-columns:1fr;gap:1.5rem;}
+  .stage{grid-template-columns:1fr;}
+  .stage-side{border-left:0;border-top:1px solid var(--border);}
+  .under-stage{flex-direction:column;align-items:flex-start;}
+  .prop-row{grid-template-columns:1fr;}
+  .prop-row button{height:auto;}
+}
+@media(max-width:700px){
+  #hero .hero-art{position:relative;right:auto;top:auto;width:112%;max-width:none;margin:0 -6% 1.5rem;}
+  #projects .masonry-grid{grid-template-columns:1fr;}
+  .compare .grip{width:34px;height:34px;margin:-17px;}
+}
+
+
+/* ── TOUCH, KEYBOARD, SMALL SCREENS ──────── */
+@media(hover:none),(pointer:coarse){
+  *{cursor:auto!important;}
+  .cursor,.cursor-ring{display:none;}
+}
+a:focus-visible,button:focus-visible,.project-card:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px;}
+.form-note{font-size:.78rem;color:var(--muted);line-height:1.7;}
+@media(max-width:900px){
+  .lb-panel{width:100vw;flex-direction:column;overflow-y:auto;}
+  .lb-main{overflow:visible;flex:none;order:2;}
+  .lb-sidebar{display:contents;}
+  .lb-header{order:0;}
+  .lb-tags-wrap{order:1;}
+  .lb-desc-block{order:1;}
+}
+@media(max-width:700px){
+  .nav-links li:not(.keep){display:none;}
+  .nav-links{align-items:center;}
+  .hero-cta{flex-wrap:wrap;}
+  .scroll-hint{display:none;}
+  .footer-nav{flex-wrap:wrap;justify-content:center;gap:1rem 1.5rem;}
+  .masonry-grid{grid-template-columns:1fr;}
+  .projects-header{flex-direction:column;align-items:flex-start;}
+  .projects-header .section-title{margin-bottom:1.5rem;}
+  #hero{padding:7rem 1.5rem 6rem;}
+  .about-badge{right:0;}
+  .about-working{left:0;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;}
+  .reveal{opacity:1;transform:none;} html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LIGHTBOX — ArtStation two-column layout -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Project viewer">
+  <div class="lb-panel" id="lbPanel">
+    <!-- Left: scrollable image gallery -->
+    <div class="lb-main" id="lbScroll">
+      <div id="lbImages"></div>
+    </div>
+    <!-- Right: info sidebar -->
+    <div class="lb-sidebar">
+      <div class="lb-header">
+        <div class="lb-title" id="lbTitle"></div>
+        <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+      </div>
+      <div class="lb-tags-wrap">
+        <div class="lb-tags" id="lbTags"></div>
+      </div>
+      <div class="lb-desc-block" id="lbDescBlock">
+        <div class="lb-desc-label">About this project</div>
+        <div class="lb-desc-text" id="lbDesc"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo" aria-label="Main portfolio">PH<span>.</span></a>
+  <ul class="nav-links">
+    <li class="keep"><a href="#breakdown">Pipeline</a></li>
+    <li class="keep"><a href="#props">Props</a></li>
+    <li><a href="#projects">Creatures</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li class="keep"><a href="resume.html" class="nav-resume">Résumé</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <img class="hero-art" src="web/zigmol-hero.jpg" alt="Zigmol, an orange and blue four-legged creature with swept-back horns and a heavy tail">
+  <div class="hero-depth"></div>
+  <div class="hero-eyebrow" id="hero-eyebrow">3D Modeler — Props, Creatures &amp; Game Assets</div>
+  <h1 class="hero-title">
+    <span class="line1" id="hero-line1">PERCY</span>
+    <span class="line2" id="hero-line2">HOLWAY<span class="accent">.</span></span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc" id="hero-desc">
+      Sculpting expressive creatures from the deep.<br>
+      <strong>ZBrush · Maya · Substance Painter · UE5</strong> — full pipeline from concept to game-ready asset.
+    </p>
+    <div class="hero-cta">
+      <a href="#breakdown" class="btn-primary">See the Pipeline</a>
+      <a href="https://www.artstation.com/percyholway" target="_blank" class="btn-ghost" id="hero-artstation">ArtStation ↗</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- PIPELINE -->
+<section id="breakdown">
+  <div class="split-head">
+    <div>
+      <div class="section-tag reveal">High to Low Poly</div>
+      <h2 class="section-title reveal">One creature,<br><em>four stages.</em></h2>
+    </div>
+    <p class="reveal">Zigmol is the hero character of the student short film <em>Mol's Morsels</em>. I handled the sculpt, retopology, UVs, textures, rig and animation. Pick a stage to see how the model got there.</p>
+  </div>
+  <div class="stage reveal">
+    <div class="stage-view" id="stageView"></div>
+    <div class="stage-side" id="stageSide" role="tablist" aria-label="Pipeline stages"></div>
+  </div>
+  <div class="under-stage reveal">
+    <p>This mesh was built for film, so it carries more polygons than a real-time creature should. For a game I'd keep the same edge flow, take out the loops that don't change the silhouette or the bend, and let the normal map hold the rest.</p>
+    <button class="btn-ghost" data-open="zigmol">All Zigmol views</button>
+  </div>
+</section>
+
+<!-- PROPS -->
+<section id="props">
+  <div class="split-head">
+    <div>
+      <div class="section-tag reveal">Poly Modeling</div>
+      <h2 class="section-title reveal">Hard-surface<br><em>props.</em></h2>
+    </div>
+    <p class="reveal">A knife, longsword and shield, poly modeled in Maya from reference photos. I started from basic shapes, cut and packed the UVs by hand, then baked and textured in Substance 3D Painter. Fall 2024, one of my first Maya projects.</p>
+  </div>
+  <div class="reveal">
+    <div class="compare" id="compare">
+      <img src="web/knife-textured.jpg" alt="The finished knife with a worn steel blade, brass guard and wooden grip">
+      <img class="mesh" src="web/knife-mesh.jpg" alt="The untextured knife base mesh in Maya">
+      <input type="range" min="0" max="100" value="50" aria-label="Slide between the base mesh and the textured knife">
+      <div class="grip" aria-hidden="true">↔</div>
+    </div>
+    <div class="compare-key"><span>Work-in-progress mesh, Maya</span><span>Textured, Substance 3D Painter</span></div>
+  </div>
+  <div class="prop-row reveal">
+    <figure><button data-open="weapons" aria-label="Open the weapons set"><img src="web/weapons-scene.jpg" alt="The sword and knife on a display table with the shield on the wall behind" loading="lazy"></button><figcaption><strong>The full set.</strong> Case, walls and carpet are simple models, so the weapons stay the focus.</figcaption></figure>
+    <figure><button data-open="weapons" aria-label="Open the shield views"><img src="web/shield.jpg" alt="The wooden shield from the front, the side and the back" loading="lazy"></button><figcaption><strong>Shield.</strong> Front, angle and back. The gold work is hand painted in the texture.</figcaption></figure>
+    <figure><button data-open="weapons" aria-label="Open the display case view"><img src="web/weapons-case.jpg" alt="The longsword and knife in a framed case, seen from above" loading="lazy"></button><figcaption><strong>Longsword and knife.</strong> Scratches, grunge and tarnish built up in layers.</figcaption></figure>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="projects-header">
+    <div>
+      <div class="section-tag reveal">Organic Work</div>
+      <h2 class="section-title reveal">Creatures &amp;<br><em>characters.</em></h2>
+    </div>
+    <p class="reveal" style="max-width:270px;color:var(--muted);font-size:.88rem;line-height:1.85;">
+      My more organic work. Open a card for every view.
+    </p>
+  </div>
+  <div class="masonry-grid" id="projects-grid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal" id="about-visual">
+      <div class="about-img-wrap" id="about-img-wrap">
+        <div class="about-placeholder">
+          <div class="about-initials" id="about-initials">PH</div>
+          <span>Add Your Photo Here</span>
+        </div>
+        <div class="about-frame-tl"></div>
+        <div class="about-frame-br"></div>
+      </div>
+      <div class="about-badge">
+        <strong id="about-years">3</strong>
+        <span>Years<br>in 3D</span>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="section-tag reveal">About Me</div>
+      <h2 class="reveal" id="about-heading">Bringing creatures<br><em>to life in 3D.</em></h2>
+      <div id="about-bio"></div>
+      <div class="about-edu reveal">
+        <div class="about-edu-tag">Education</div>
+        <div class="about-edu-name" id="edu-name">University of Central Florida</div>
+        <div class="about-edu-sub" id="edu-sub">BFA Emerging Media — Animation &amp; Visualization · Graduated May 2026 · President's Honor Roll</div>
+      </div>
+      <div class="about-stats reveal" id="about-stats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-tag reveal">Expertise</div>
+  <h2 class="section-title reveal">Skills &amp;<br><em>Tools.</em></h2>
+  <div class="skills-layout">
+    <div>
+      <p class="skills-intro-text reveal" id="skills-intro"></p>
+      <div class="tools-wrap reveal" style="transition-delay:.1s">
+        <div class="skill-group-title" style="margin-top:2.5rem">Software</div>
+        <div class="tools-grid" id="tools-grid"></div>
+      </div>
+    </div>
+    <div class="skill-categories reveal" id="skills-columns" style="transition-delay:.1s"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-tag reveal">Get In Touch</div>
+  <h2 class="section-title reveal">Let's Create<br><em>Something.</em></h2>
+  <div class="contact-wrap">
+    <div>
+      <p class="reveal" id="contact-intro"></p>
+      <div class="contact-links reveal" style="transition-delay:.1s" id="contact-links"></div>
+    </div>
+    <form class="contact-form reveal" style="transition-delay:.15s" onsubmit="handleSubmit(event)">
+      <div>
+        <div class="form-group"><label for="cf-name">Name</label><input id="cf-name" type="text" placeholder="Your Name" required></div>
+      </div>
+      <div class="form-group"><label for="cf-subject">Subject</label><input id="cf-subject" type="text" placeholder="Project inquiry / Collaboration / etc."></div>
+      <div class="form-group"><label for="cf-message">Message</label><textarea id="cf-message" placeholder="Tell me about the project..." required></textarea></div>
+      <button type="submit" class="btn-submit" id="submitBtn">Open in Email</button>
+      <p class="form-note">This opens your email app with the message filled in. You can also write to me directly at the address on this page.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© <span id="footer-year">2026</span> <span id="footer-name">Percy Holway</span>. All rights reserved.</div>
+  <nav class="footer-nav">
+    <a href="index.html">Full portfolio</a>
+    <a href="#breakdown">Pipeline</a>
+    <a href="#props">Props</a>
+    <a href="#projects">Creatures</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+    <a href="resume.html">Résumé</a>
+  </nav>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════
+   CONTENT — edit these to update the site
+══════════════════════════════════════════ */
+const C = {
+  meta: { name: "Percy Holway", title: "Percy Holway — Game Art", year: "2026" },
+  hero: {
+    eyebrow: "3D Modeler — Props, Creatures & Game Assets",
+    line1: "PERCY",
+    line2: "HOLWAY",
+    descLine1: "I model props and creatures, and take them from high-poly sculpt to clean, textured mesh.",
+    stack: "Maya · ZBrush · Substance 3D Painter · Blender · UE5",
+    artStationUrl: "https://www.artstation.com/percyholway"
+  },
+  /* The four buttons beside the Zigmol viewer */
+  stages: [
+    { name: "Blockout", img: "web/zigmol-stage-1.jpg", note: "Simple forms in ZBrush for iPad, to settle the proportions and silhouette first." },
+    { name: "High-poly sculpt", img: "web/zigmol-stage-2.jpg", note: "Skin texture, spikes and back bumps, sculpted in ZBrush." },
+    { name: "Retopology and rig", img: "web/zigmol-stage-3.jpg", note: "A quad mesh in Maya with loops around the shoulders, hips and mouth, so the leg can lift without collapsing." },
+    { name: "Textured", img: "web/zigmol-hero.jpg", note: "PBR textures from Substance 3D Painter, on the finished mesh." }
+  ],
+  about: {
+    yearsCreating: "3",
+    photo: "web/headshot.jpg",
+    workingPhoto: "web/working.jpg",
+    initials: "PH",
+    heading: "I like making things<br><em>people run into in-game.</em>",
+    paragraphs: [
+      "I'm a 3D artist in Orlando, FL. I graduated from UCF in May 2026 with a BFA in Emerging Media (Animation & Visualization), where I modeled, textured, rigged and animated creatures for short films and my thesis.",
+      "I now work at Graybar, an electrical distributor, and I'm looking for a game team to model with in my own time. I'm happy to take a brief, share work in progress early, and change it when it isn't right yet."
+    ],
+    education: {
+      institution: "University of Central Florida",
+      degree: "BFA Emerging Media — Animation & Visualization",
+      detail: "Graduated May 2026 · President's Honor Roll"
+    },
+    stats: [
+      { num: "BFA",  label: "UCF · May 2026" },
+      { num: "Orlando", label: "Florida · Eastern Time" }
+    ]
+  },
+  /* To add a project: copy a block, put its images in the web folder, list them here.
+     feature: true   gives it the wide card at the top
+     cover: "..."     picture for the card, if it isn't the first image
+     section: true   shown in its own section above, so it gets no card */
+  projects: [
+    {
+      id: "bust", feature: true, cover: "web/bust-cover.jpg",
+      title: "Character Bust — Nomad Sculpt",
+      tags: ["Nomad Sculpt", "Character", "Painted", "2026"],
+      desc: "My most recent sculpt, made on an iPad as a Secret Santa gift. Layered fur, scales, horns and piercings, with a full turntable inside.",
+      description: "A character bust sculpted and painted in Nomad Sculpt on iPad, made as a Secret Santa gift. The character belongs to the person I made it for.\n\nThe fur is sculpted in overlapping clumps so the silhouette stays spiky from every side, and the scales, horns and jewelry break up the smooth areas of the face.\n\nIt's a high-res display sculpt, so I left it without retopology.",
+      images: ["web/bust-turntable.mp4","web/bust-1.jpg","web/bust-2.jpg","web/bust-3.jpg","web/bust-4.jpg","web/bust-5.jpg","web/bust-6.jpg","web/bust-7.jpg"],
+      types: ["video","img","img","img","img","img","img","img"]
+    },
+    {
+      id: "zigmol", section: true,
+      title: "Zigmol — Mol's Morsels",
+      tags: ["Character", "Retopology", "Rigged", "Animated"],
+      description: "Hero character for the student short film Mol's Morsels. I made the ZBrush sculpt, Maya retopology and UVs, Substance 3D Painter textures, IK/FK rig and character animation.\n\nThe rig changed as the animation did, so the mesh had to keep bending cleanly each time.",
+      images: ["web/zigmol-2.jpg","web/zigmol-stage-3.jpg","web/zigmol-wire-front.jpg","web/zigmol-wire-close.jpg","web/zigmol-3.jpg","web/zigmol-4.jpg","web/zigmol-5.jpg","web/zigmol-1.jpg"],
+      types: ["img","img","img","img","img","img","img","img"]
+    },
+    {
+      id: "weapons", section: true,
+      title: "Weapons & Shield Set",
+      tags: ["Poly Modeling", "Hard Surface", "Hand-Cut UVs", "PBR Textured", "2024"],
+      description: "A Vietnamese knife, longsword and wooden shield, poly modeled in Maya from reference photos.\n\nEach one starts as cubes, cylinders and spheres, shaped with extrudes, edge loops and bevels. I picked the UV seams by hand, packed the shells and assigned material IDs, then exported to Substance 3D Painter to bake and texture. Wear is layered, and the shield's gold work is hand painted.\n\nThe display room is modeled more simply and lit in Arnold.",
+      images: ["web/weapons-scene.jpg","web/weapons-case.jpg","web/weapons-room.jpg","web/knife-textured.jpg","web/knife-mesh.jpg","web/shield.jpg","web/sword-blade.jpg","web/sword-full.jpg"],
+      types: ["img","img","img","img","img","img","img","img"]
+    },
+    {
+      id: "aetheria",
+      title: "Aetheria — Thesis Creature",
+      tags: ["ZBrush", "Retopology", "PBR Textured", "UE5"],
+      desc: "An original creature based on alligator, snake and pine marten anatomy, taken from sculpt into Unreal Engine 5.",
+      description: "My BFA thesis creature. The body comes from the American alligator, the neck and tail from the false water cobra and boa, and the face from the pine marten.\n\nSculpted in ZBrush with custom alphas for the scales, retopologized in Maya with the joints in mind, textured in Substance 3D Painter and brought into Unreal Engine 5. Shown at the 2026 BFA thesis exhibition.",
+      images: ["web/aetheria-1.jpg","web/aetheria-2.jpg","web/aetheria-3.jpg"],
+      types: ["img","img","img"]
+    },
+    {
+      id: "deer",
+      title: "Swamp Prey — Hair Cards in UE5",
+      tags: ["UV Layout", "Hair Cards", "Baked Maps", "UE5"],
+      desc: "A swamp herbivore with baked normals and a layered hair card system, rendered in Unreal Engine 5.",
+      description: "An original herbivore built from tufted deer, capybara and tapir reference.\n\nSkin pores, wrinkles and horn striations are baked from the sculpt into the normal map. The mane and leg fur are hair cards: a dense base, a middle layer to hide seams, and loose flyaways for the silhouette. A second UV set lets the cards pick up the body's color.\n\nMade with ZBrush, Maya, Substance 3D Painter, FiberShop and GS Curve Tools. The swamp is <a href=\"https://www.fab.com/listings/3071a1bd-8286-4371-9d98-39d26744029a\" target=\"_blank\" style=\"color:var(--green)\">Swamp Environment by PackDev</a>.",
+      images: ["web/swamp-1.jpg","web/swamp-4.jpg","web/swamp-uv.jpg","web/swamp-cards.jpg","web/swamp-ue5.jpg","web/swamp-5.jpg","web/swamp-6.jpg"],
+      types: ["img","img","img","img","img","img","img"]
+    },
+    {
+      id: "hector",
+      title: "Hector — Eel Creature",
+      tags: ["ZBrush", "Retopology", "PBR Textured", "2025"],
+      desc: "A biped based on the fang-tooth moray eel, from T-pose blockout to posed render.",
+      description: "A two-legged creature based on the fang-tooth moray eel. T-pose blockout and sculpt in ZBrush, retopology in Maya, textures in Substance 3D Painter, then posed and rendered in Maya.",
+      images: ["web/hector-1.jpg","web/hector-2.jpg","web/hector-3.jpg","web/hector-4.jpg"],
+      types: ["img","img","img","img"]
+    },
+    {
+      id: "gar",
+      title: "Alligator Gar",
+      tags: ["ZBrush", "PBR Textured", "2026"],
+      desc: "A four-hour speed sculpt that I liked enough to texture, pose and render.",
+      description: "This began as a four-hour speed sculpt. I refined it in ZBrush, textured it in Substance 3D Painter from albino alligator gar reference, then posed and rendered it in Maya.",
+      images: ["web/gar-1.jpg","web/gar-4.jpg","web/gar-3.jpg","web/gar-5.jpg","web/gar-6.jpg","web/gar-7.jpg"],
+      types: ["img","img","img","img","img","img"]
+    }
+  ],
+  skills: {
+    intro: "Most of my work so far is creatures, and I want to make more props. This is what I use to do both.",
+    software: ["Autodesk Maya","Blender","ZBrush","Nomad Sculpt","Substance 3D Painter","Marmoset Toolbag","Unreal Engine 5","Photoshop"],
+    groups: [
+      { title: "Modeling", items: ["Poly Modeling","Hard-Surface Props","Organic Sculpting","Retopology","UV Unwrapping & Packing","Hair Cards"].map(name=>({name})) },
+      { title: "Texture & Motion", items: ["High-to-Low Baking","PBR Texturing","Hand-Painted Detail","Rigging (IK/FK)","Skin Weights","Animation"].map(name=>({name})) }
+    ]
+  },
+  contact: {
+    intro: "Working on a game and need props or creatures? I'd love to hear about it.",
+    email: "percy.holway@gmail.com",
+    artStationUrl: "https://www.artstation.com/percyholway",
+    artStationHandle: "artstation.com/percyholway",
+    linkedinUrl: "https://www.linkedin.com/in/percy-holway/",
+    linkedinHandle: "linkedin.com/in/percy-holway"
+  }
+};
+
+/* ══════════════════════════════════════════
+   UTILITY
+══════════════════════════════════════════ */
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function imgUrl(path){ return path.split('/').map(s=>encodeURIComponent(s)).join('/'); }
+
+/* ══════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════ */
+document.title = C.meta.title;
+document.getElementById('footer-year').textContent = C.meta.year;
+document.getElementById('footer-name').textContent = C.meta.name;
+
+// Hero
+document.getElementById('hero-eyebrow').textContent  = C.hero.eyebrow;
+document.getElementById('hero-line1').textContent    = C.hero.line1;
+document.getElementById('hero-line2').innerHTML      = esc(C.hero.line2) + '<span class="accent">.</span>';
+document.getElementById('hero-desc').innerHTML       = esc(C.hero.descLine1) + '<br><strong>' + esc(C.hero.stack) + '</strong>';
+document.getElementById('hero-artstation').href      = C.hero.artStationUrl;
+
+// About
+document.getElementById('about-years').textContent   = C.about.yearsCreating;
+document.getElementById('about-initials').textContent = C.about.initials;
+document.getElementById('about-heading').innerHTML   = C.about.heading;
+if (C.about.photo) {
+  document.getElementById('about-img-wrap').innerHTML =
+    `<img src="${imgUrl(C.about.photo)}" alt="${esc(C.meta.name)}"><div class="about-frame-tl"></div><div class="about-frame-br"></div>`;
+}
+if (C.about.workingPhoto) {
+  document.getElementById('about-visual').insertAdjacentHTML('beforeend',
+    `<div class="about-working"><img src="${imgUrl(C.about.workingPhoto)}" alt="${esc(C.meta.name)} at work"></div>`);
+}
+document.getElementById('about-bio').innerHTML = C.about.paragraphs.map(p=>`<p class="reveal">${p}</p>`).join('');
+document.getElementById('edu-name').textContent = C.about.education.institution;
+document.getElementById('edu-sub').textContent  = C.about.education.degree + ' · ' + C.about.education.detail;
+document.getElementById('about-stats').innerHTML = C.about.stats.map(s=>
+  `<div class="stat-item"><div class="stat-num">${esc(s.num)}</div><div class="stat-label">${esc(s.label)}</div></div>`
+).join('');
+
+// Projects
+document.getElementById('projects-grid').innerHTML = C.projects.filter(p=>!p.hidden && !p.section).map((p,i)=>`
+  <div class="project-card reveal${p.feature?" feature":""}" style="transition-delay:${(i*.07).toFixed(2)}s"
+    data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="Open ${esc(p.title)}">
+    <div class="proj-img">
+      <img src="${imgUrl(p.cover||p.images[0])}" alt="${esc(p.title)}" loading="lazy"
+        onerror="this.parentElement.style.minHeight='180px'">
+      <div class="proj-overlay"><div class="proj-overlay-btn">+</div></div>
+      <div class="proj-hover-title">${esc(p.title)}</div>
+    </div>
+    <div class="proj-info">
+      <div class="proj-tags">${p.tags.map(t=>`<span class="proj-tag">${esc(t)}</span>`).join('')}</div>
+      <div class="proj-name">${esc(p.title)}</div>
+      <div class="proj-desc">${esc(p.desc)}</div>
+      <div class="proj-count">${p.images.length} view${p.images.length!==1?'s':''}</div>
+    </div>
+  </div>`).join('');
+
+// Skills
+document.getElementById('skills-intro').textContent = C.skills.intro;
+document.getElementById('tools-grid').innerHTML = C.skills.software.map(s=>`<span class="tool-pill">${esc(s)}</span>`).join('');
+document.getElementById('skills-columns').innerHTML = C.skills.groups.map(g=>`
+  <div class="skill-category">
+    <div class="skill-group-title">${esc(g.title)}</div>
+    <div class="skill-chip-grid">
+      ${g.items.map(item=>`<span class="skill-chip">${esc(item.name)}</span>`).join('')}
+    </div>
+  </div>`).join('');
+
+// Contact
+document.getElementById('contact-intro').textContent = C.contact.intro;
+document.getElementById('contact-links').innerHTML = `
+  <a href="mailto:${esc(C.contact.email)}" class="contact-link">
+    <div class="contact-icon">✉</div><span>${esc(C.contact.email)}</span>
+  </a>
+  <a href="${esc(C.contact.artStationUrl)}" target="_blank" class="contact-link">
+    <div class="contact-icon">A</div><span>${esc(C.contact.artStationHandle)}</span>
+  </a>
+  <a href="${esc(C.contact.linkedinUrl)}" target="_blank" class="contact-link">
+    <div class="contact-icon">in</div><span>${esc(C.contact.linkedinHandle)}</span>
+  </a>`;
+
+/* ══════════════════════════════════════════
+   FIREFLIES
+══════════════════════════════════════════ */
+const heroEl = document.getElementById('hero');
+[
+  {x:18,y:28,s:3,c:'#6cc47d',dur:8,  delay:0,  dx:22, dy:-38,peak:.7},
+  {x:64,y:18,s:2,c:'#79b2c5',dur:11, delay:1.5,dx:-18,dy:28, peak:.5},
+  {x:82,y:52,s:3,c:'#6cc47d',dur:9,  delay:.7, dx:14, dy:-24,peak:.6},
+  {x:38,y:72,s:2,c:'#9dc4a4',dur:13, delay:2.5,dx:28, dy:18, peak:.4},
+  {x:52,y:42,s:2,c:'#79b2c5',dur:7,  delay:4,  dx:-14,dy:-28,peak:.8},
+  {x:9, y:62,s:3,c:'#6cc47d',dur:10, delay:1,  dx:38, dy:-9, peak:.6},
+  {x:88,y:32,s:2,c:'#9dc4a4',dur:12, delay:3,  dx:-24,dy:14, peak:.5},
+  {x:72,y:78,s:2,c:'#6cc47d',dur:8,  delay:5.5,dx:9,  dy:-38,peak:.7},
+  {x:28,y:48,s:2,c:'#79b2c5',dur:15, delay:.3, dx:19, dy:23, peak:.4},
+  {x:56,y:84,s:3,c:'#6cc47d',dur:9,  delay:2,  dx:-28,dy:-18,peak:.6},
+  {x:44,y:15,s:2,c:'#9dc4a4',dur:14, delay:6,  dx:16, dy:32, peak:.45},
+  {x:92,y:68,s:2,c:'#79b2c5',dur:10, delay:3.5,dx:-12,dy:-20,peak:.55},
+].forEach(f=>{
+  const el=document.createElement('div');
+  el.className='firefly';
+  el.style.cssText=`left:${f.x}%;top:${f.y}%;width:${f.s}px;height:${f.s}px;background:${f.c};box-shadow:0 0 ${f.s*3}px ${f.c};--dur:${f.dur}s;--delay:${f.delay}s;--dx:${f.dx}px;--dy:${f.dy}px;--peak:${f.peak};animation-delay:${f.delay}s;animation-duration:${f.dur}s;`;
+  heroEl.appendChild(el);
+});
+
+/* ══════════════════════════════════════════
+   CURSOR
+══════════════════════════════════════════ */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=-200,my=-200,rx=-200,ry=-200,moved=false;
+cur.style.opacity='0'; ring.style.opacity='0';
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  if(!moved){ moved=true; cur.style.opacity='1'; ring.style.opacity='1'; }
+},{ passive:true });
+document.addEventListener('mouseover',e=>{
+  e.target.closest('a,button,.project-card')?ring.classList.add('expand'):ring.classList.remove('expand');
+},{ passive:true });
+(function anim(){
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  rx+=(mx-rx)*.35; ry+=(my-ry)*.35;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(anim);
+})();
+
+/* ══════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════ */
+const ro=new IntersectionObserver(
+  entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),
+  {threshold:.08}
+);
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ══════════════════════════════════════════
+   LIGHTBOX — ArtStation-style panel
+══════════════════════════════════════════ */
+const lb        = document.getElementById('lightbox');
+const lbTitleEl = document.getElementById('lbTitle');
+const lbTagsEl  = document.getElementById('lbTags');
+const lbDescEl  = document.getElementById('lbDesc');
+const lbDescBlk = document.getElementById('lbDescBlock');
+const lbImgsEl  = document.getElementById('lbImages');
+
+function openLB(proj){
+  lbTitleEl.textContent = proj.title;
+  lbTagsEl.innerHTML    = proj.tags.map(t=>`<span class="lb-tag">${esc(t)}</span>`).join('');
+  const desc  = proj.description || proj.desc || '';
+  const paras = desc.split(/\n\n+/).filter(Boolean);
+  lbDescEl.innerHTML      = paras.map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  lbDescBlk.style.display = desc ? '' : 'none';
+  const total = proj.images.length;
+  lbImgsEl.innerHTML = proj.images.map((rawSrc,i)=>{
+    const type  = proj.types[i];
+    const label = `${String(i+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+    let media;
+    if(type==='youtube'){
+      media = `<iframe src="${rawSrc}" allowfullscreen loading="lazy"></iframe>`;
+    } else if(type==='comingsoon'){
+      media = `<div class="lb-coming-soon">
+        <div class="lb-coming-soon-label">Coming Soon</div>
+        <div class="lb-coming-soon-title">Short Film<br>Coming Soon</div>
+        <div class="lb-coming-soon-sub">Mol's Morsels — Final Cut</div>
+      </div>`;
+    } else if(type==='video'){
+      const src = imgUrl(rawSrc);
+      media = `<video src="${src}" controls loop muted autoplay playsinline></video>`;
+    } else {
+      const src = imgUrl(rawSrc);
+      media = `<img src="${src}" alt="${esc(proj.title)} — view ${i+1}" loading="${i===0?'eager':'lazy'}">`;
+    }
+    return `<div class="lb-img-section">
+      <div class="lb-img-label">${label}</div>
+      ${media}
+    </div>`;
+  }).join('');
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('lbScroll').scrollTop = 0;
+}
+function closeLB(){
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+  lbImgsEl.querySelectorAll('video').forEach(v=>v.pause());
+}
+document.getElementById('lbClose').onclick = closeLB;
+lb.addEventListener('click', e=>{ if(e.target===lb) closeLB(); });
+document.addEventListener('keydown', e=>{
+  if(lb.classList.contains('open') && e.key==='Escape') closeLB();
+});
+document.getElementById('projects-grid').addEventListener('click', e=>{
+  const card = e.target.closest('.project-card');
+  if(card){
+    const proj = C.projects.find(p=>p.id===card.dataset.id);
+    if(proj) openLB(proj);
+  }
+});
+
+document.getElementById('projects-grid').addEventListener('keydown', e=>{
+  if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('project-card')){ e.preventDefault(); e.target.click(); }
+});
+
+/* ══════════════════════════════════════════
+   FULL-SCREEN IMAGE VIEWER
+══════════════════════════════════════════ */
+const fsOverlay = document.createElement('div');
+fsOverlay.className = 'img-fullscreen';
+fsOverlay.innerHTML = '<button class="img-fs-close" id="imgFsClose">✕</button><img id="imgFsImg" src="" alt="">';
+document.body.appendChild(fsOverlay);
+
+function openFS(src, alt){
+  document.getElementById('imgFsImg').src = src;
+  document.getElementById('imgFsImg').alt = alt || '';
+  fsOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeFS(){
+  fsOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('imgFsClose').onclick = e => { e.stopPropagation(); closeFS(); };
+fsOverlay.addEventListener('click', e => { if(e.target === fsOverlay || e.target === document.getElementById('imgFsImg')) closeFS(); });
+document.getElementById('lbImages').addEventListener('click', e => {
+  const img = e.target.closest('.lb-img-section img');
+  if(img) openFS(img.src, img.alt);
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && fsOverlay.classList.contains('open')) closeFS();
+});
+
+/* ══════════════════════════════════════════
+   PIPELINE VIEWER, KNIFE SLIDER, PROP LINKS
+══════════════════════════════════════════ */
+const stageView=document.getElementById('stageView'), stageSide=document.getElementById('stageSide');
+stageView.innerHTML=C.stages.map(s=>`<img src="${imgUrl(s.img)}" alt="Zigmol: ${esc(s.name)}">`).join('');
+stageSide.innerHTML=C.stages.map((s,i)=>`<button role="tab" data-i="${i}"><strong>${esc(s.name)}</strong><span>${esc(s.note)}</span></button>`).join('');
+function setStage(n,focus){
+  [...stageView.children].forEach((el,i)=>el.classList.toggle('on',i===n));
+  [...stageSide.children].forEach((el,i)=>{ el.setAttribute('aria-selected',i===n); el.tabIndex=i===n?0:-1; if(i===n&&focus) el.focus(); });
+}
+setStage(2);
+stageSide.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setStage(+b.dataset.i); });
+stageSide.addEventListener('keydown',e=>{
+  const n=C.stages.length, i=+document.activeElement.dataset.i, d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+  if(d){ e.preventDefault(); setStage((i+d+n)%n,true); }
+});
+const compare=document.getElementById('compare');
+compare.querySelector('input').addEventListener('input',e=>compare.style.setProperty('--x',e.target.value+'%'));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openLB(C.projects.find(p=>p.id===b.dataset.open))));
+
+
+/* ══════════════════════════════════════════
+   CONTACT FORM
+══════════════════════════════════════════ */
+function handleSubmit(e){
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const subject=v('cf-subject')||'Portfolio inquiry';
+  const body=v('cf-message')+'\n\n— '+v('cf-name');
+  location.href='mailto:'+C.contact.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+</script>
+</body>
+</html>
