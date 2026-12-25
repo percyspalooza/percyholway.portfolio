@@ -169,6 +169,40 @@ header {
   body { padding: 0.2in 0 0.35in; }
   .page { box-shadow: 0 2px 24px rgba(0,0,0,0.12), 0 8px 48px rgba(0,0,0,0.08); }
 }
+/* Phone and tablet layout. Screen only, so the printed page and the PDF stay the same. */
+@media screen and (max-width: 860px) {
+  html, body { height: auto; }
+  body { padding: 0; font-size: 15px; -webkit-text-size-adjust: 100%; }
+  .screen-bar { width: auto !important; margin: 0 !important; padding: 0.5rem 1.25rem !important; }
+  .screen-bar a { font-size: 12px !important; letter-spacing: 0.06em !important; min-height: 44px; display: inline-flex; align-items: center; }
+  .screen-bar a[download] { padding: 0 0.9rem !important; }
+  .page { width: auto; min-height: 0; box-shadow: none; display: block; }
+  header { grid-template-columns: 1fr; padding: 1.75rem 1.25rem 1.25rem; gap: 1rem; }
+  .header-name { font-size: 40px; }
+  .header-title { font-size: 12px; letter-spacing: 0.1em; margin-top: 0.5rem; }
+  .header-contact { align-items: flex-start; text-align: left; gap: 0; }
+  .contact-item { font-size: 14px; line-height: 1.9; overflow-wrap: anywhere; }
+  .contact-item a { display: inline-block; padding: 0.55rem 0; line-height: 1.5; }
+  .body { display: flex; flex-direction: column; }
+  .main { order: 1; padding: 1.75rem 1.25rem; min-width: 0; }
+  .sidebar { order: 2; border-right: 0; border-top: 1px solid var(--border); padding: 1.75rem 1.25rem 2.5rem; }
+  .section-title { font-size: 12px; letter-spacing: 0.16em; margin-bottom: 0.9rem; padding-bottom: 0.45rem; }
+  .section-block { margin-bottom: 2rem; }
+  .entry { margin-bottom: 1.6rem; }
+  .entry-header { flex-direction: column; gap: 0.15rem; }
+  .entry-title { font-size: 18px; }
+  .entry-date { font-size: 13px; }
+  .entry-subtitle { font-size: 14px; margin-bottom: 0.5rem; }
+  .entry-bullets { gap: 0.45rem; }
+  .entry-bullets li { font-size: 15px; }
+  .highlight { font-size: 11px; }
+  .sidebar-edu-school { font-size: 17px; }
+  .sidebar-edu-degree, .skill-list li, .cert-item, .award-name { font-size: 15px; }
+  .skill-list li span { font-size: 13px !important; }
+  .sidebar-edu-detail, .sidebar-edu-minor, .cert-sub, .award-sub { font-size: 13px; }
+  .pill { font-size: 13px; padding: 0.2rem 0.55rem; }
+  .software-pills { gap: 0.4rem; }
+}
 </style>
 </head>
 <body>

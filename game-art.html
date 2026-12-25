@@ -632,6 +632,31 @@ a:focus-visible,button:focus-visible,.project-card:focus-visible,[role=button]:f
   .about-badge{right:0;}
   .about-working{left:0;}
 }
+/* ── PHONE AND TABLET POLISH ─────────────── */
+@media(max-width:1000px){
+  .nav-links li:not(.keep){display:none;}
+}
+@media(max-width:900px){
+  .about-grid>*,.contact-wrap>*,.masonry-grid>*{min-width:0;}
+  .lb-header{position:sticky;top:0;z-index:5;background:var(--bg2);}
+  .lb-close{width:44px;height:44px;flex-shrink:0;}
+}
+@media(max-width:700px){
+  .nav-links a:not(.nav-resume){display:inline-block;padding:.9rem 0;}
+  .nav-links a.nav-resume{display:inline-block;padding:.65rem .8rem;}
+  .footer-nav{gap:0 1.5rem;}
+  .footer-nav a{display:inline-block;padding:.9rem 0;font-size:.75rem;}
+  .section-tag,.skill-group-title,.stat-label,.lb-desc-label,.about-edu-tag,.proj-count{font-size:.75rem;letter-spacing:.14em;}
+  .proj-tag,.lb-tag,.lb-img-label,.about-badge span{font-size:.7rem;letter-spacing:.06em;}
+  .about-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));}
+  .stat-num{font-size:2.1rem;}
+  #contact input,#contact textarea{font-size:16px;}
+}
+@media(max-width:380px){
+  nav{padding-left:1.1rem;padding-right:1.1rem;}
+  .nav-links{gap:.9rem;}
+  .nav-links a{letter-spacing:.06em;}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;}
   .reveal{opacity:1;transform:none;} html{scroll-behavior:auto;}
